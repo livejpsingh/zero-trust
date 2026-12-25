@@ -163,7 +163,7 @@ public class JitGovernanceService {
     @Transactional
     public void expireElapsedGrants() {
         List<String> tenants = jdbcTemplate.queryForList(
-                "SELECT DISTINCT tenant_id FROM jit_requests WHERE status = 'APPROVED'",
+                "SELECT tenant_id FROM get_active_jit_tenants()",
                 String.class
         );
         Instant now = Instant.now();

@@ -44,12 +44,24 @@ public class AuditQueryController {
         List<Map<String, Object>> events = jdbcTemplate.queryForList(
                 """
                 SELECT id, tenant_id, sequence_num, event_type, actor_sub, jti,
-                       source_service, event_timestamp, payload, prev_hash, current_hash, sig_alg, signature
+                       source_service, event_timestamp, payload::text AS payload_text, prev_hash, current_hash, sig_alg, signature
                 FROM audit_events
                 ORDER BY sequence_num DESC
                 LIMIT 100
                 """
         );
+        for (Map<String, Object> row : events) {
+            Object rawPayload = row.remove("payload_text");
+            if (rawPayload instanceof String json && !json.isBlank()) {
+                try {
+                    row.put("payload", objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {}));
+                } catch (Exception ex) {
+                    row.put("payload", Map.of("raw", json));
+                }
+            } else {
+                row.put("payload", Map.of());
+            }
+        }
         return ResponseEntity.ok(events);
     }
 

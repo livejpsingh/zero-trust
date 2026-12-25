@@ -74,8 +74,9 @@ public class ZeroTrustGatewayFilter implements GlobalFilter, Ordered {
         return sanitizedExchange.getPrincipal()
                 .filter(JwtAuthenticationToken.class::isInstance)
                 .cast(JwtAuthenticationToken.class)
-                .flatMap(auth -> enforceZeroTrust(sanitizedExchange, chain, auth.getToken()))
-                .switchIfEmpty(chain.filter(sanitizedExchange));
+                .flatMap(auth -> enforceZeroTrust(sanitizedExchange, chain, auth.getToken()).thenReturn(true))
+                .switchIfEmpty(Mono.defer(() -> chain.filter(sanitizedExchange).thenReturn(false)))
+                .then();
     }
 
     private Mono<Void> enforceZeroTrust(ServerWebExchange exchange, GatewayFilterChain chain, Jwt jwt) {
