@@ -1,0 +1,43 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.containers.internal:8080']
+        labels:
+          service: 'api-gateway'
+
+  - job_name: 'identity-governance-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.containers.internal:8081']
+        labels:
+          service: 'identity-governance-service'
+
+  - job_name: 'audit-stream-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.containers.internal:8082']
+        labels:
+          service: 'audit-stream-service'
+
+  - job_name: 'risk-scoring-worker'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.containers.internal:8083']
+        labels:
+          service: 'risk-scoring-worker'
+
+  - job_name: 'protected-domain-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.containers.internal:8084']
+        labels:
+          service: 'protected-domain-service'

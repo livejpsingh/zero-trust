@@ -1,0 +1,40 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: protected-domain-service
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8180/realms/zerotrust/protocol/openid-connect/certs}
+
+dapr:
+  enabled: ${DAPR_ENABLED:false}
+  mtls:
+    enabled: true
+    trust-domain: zerotrust.local
+
+zerotrust:
+  openziti:
+    enabled: ${OPENZITI_ENABLED:false}
+    identity-file: ${OPENZITI_IDENTITY_FILE:./ziti-identity.json}
+    service-name: ${OPENZITI_SERVICE_NAME:protected-domain-dark-service}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroTrust-AI Security Console — Interactive UI Prototype</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 250px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); margin-bottom: 0.25rem; }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem; }
+    .nav-btn {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .main { flex: 1; padding: 1.75rem 2rem; overflow-y: auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .card h3 { margin: 0 0 0.5rem 0; font-size: 0.92rem; color: var(--muted); }
+    .metric { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(34, 197, 94, 0.18); color: var(--success); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+    .badge-blue { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    code { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--accent); }
+    button.btn {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-danger { background: var(--danger); color: #fff; }
+    button.btn-secondary { background: var(--border); color: var(--text); }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+    }
+    .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .hidden { display: none; }
+    .banner {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">ZeroTrust-AI Control</div>
+    <div class="subtitle">Interactive UI Prototype (Offline)</div>
+    <button class="nav-btn active" onclick="showTab('posture', this)">Posture Dashboard</button>
+    <button class="nav-btn" onclick="showTab('jit', this)">JIT Approval Queue</button>
+    <button class="nav-btn" onclick="showTab('audit', this)">Live Audit Timeline</button>
+    <button class="nav-btn" onclick="showTab('killswitch', this)">Session Kill Switch</button>
+  </aside>
+
+  <main class="main">
+    <div class="banner">
+      Standalone UI Prototype — Switch personas on the right to preview RBAC views, submit/approve JIT requests, verify ML-DSA-65 audit chains, and test the Redis Kill Switch.
+    </div>
+
+    <header class="topbar">
+      <div class="row">
+        <strong id="activeUser">dave</strong>
+        <span class="badge badge-blue" id="activeTenant">tenant-alpha</span>
+        <span id="activeRoles"></span>
+      </div>
+      <div class="row">
+        <label style="font-size:0.82rem;color:var(--muted)">Persona:</label>
+        <select id="personaSelect" onchange="switchPersona(this.value)">
+          <option value="dave">dave (SEC_ADMIN · tenant-alpha)</option>
+          <option value="bob">bob (APPROVER · tenant-alpha)</option>
+          <option value="carol">carol (AUDITOR · tenant-alpha)</option>
+          <option value="alice">alice (USER · tenant-alpha)</option>
+          <option value="eve">eve (USER · tenant-beta)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- 1. Posture Dashboard -->
+    <section id="tab-posture">
+      <h2>Zero Trust Posture Dashboard</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Active Tenant</h3>
+          <div class="metric" id="dashTenant">tenant-alpha</div>
+          <span class="badge badge-green">PostgreSQL RLS Enforced</span>
+        </div>
+        <div class="card">
+          <h3>JIT Access Requests</h3>
+          <div class="metric" id="dashJitCount">2</div>
+          <span class="badge badge-blue">Zero Standing Privilege</span>
+        </div>
+        <div class="card">
+          <h3>Revoked Sessions</h3>
+          <div class="metric" id="dashRevCount">1</div>
+          <span class="badge badge-red">Redis Instant Block</span>
+        </div>
+        <div class="card">
+          <h3>Audit Trail Events</h3>
+          <div class="metric" id="dashAuditCount">4</div>
+          <span class="badge badge-green">HKDF + ML-DSA-65</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:0.75rem;">
+          <h3 style="margin:0;">Post-Quantum Cryptography (PQC) Readiness — CycloneDX CBOM</h3>
+          <span class="badge badge-green">5/6 Quantum-Safe Assets</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Cryptographic Asset</th><th>Algorithm</th><th>NIST Level</th><th>Service(s)</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Hybrid TLS 1.3 Key Exchange</td><td><code>X25519MLKEM768</code></td><td>Level 3</td><td>api-gateway</td><td><span class="badge badge-green">QUANTUM_SAFE</span></td></tr>
+            <tr><td>Audit Trail Digital Signature</td><td><code>ML-DSA-65</code></td><td>Level 3</td><td>audit-stream-service</td><td><span class="badge badge-green">QUANTUM_SAFE</span></td></tr>
+            <tr><td>Tenant DEK Encapsulation</td><td><code>ML-KEM-768</code></td><td>Level 3</td><td>zerotrust-common</td><td><span class="badge badge-green">QUANTUM_SAFE</span></td></tr>
+            <tr><td>Symmetric Key Derivation</td><td><code>HKDF-SHA256</code></td><td>Level 2</td><td>audit-stream-service</td><td><span class="badge badge-green">QUANTUM_SAFE</span></td></tr>
+            <tr><td>Audit Hash Chaining</td><td><code>SHA-256</code></td><td>Level 2</td><td>audit-stream-service</td><td><span class="badge badge-green">QUANTUM_SAFE</span></td></tr>
+            <tr><td>Keycloak OIDC Token Signing</td><td><code>RS256</code></td><td>Level 0</td><td>keycloak</td><td><span class="badge badge-warn">PLANNED_MIGRATION_TO_ML_DSA</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. JIT Approval Queue -->
+    <section id="tab-jit" class="hidden">
+      <h2>JIT Privileged Access Queue</h2>
+      <div class="card">
+        <h3>Request Temporary Elevation</h3>
+        <form onsubmit="submitJit(event)" class="row">
+          <select id="jitRole">
+            <option value="JIT_ELEVATED">JIT_ELEVATED</option>
+            <option value="SEC_ADMIN">SEC_ADMIN</option>
+          </select>
+          <input id="jitJustification" style="flex:1;min-width:240px;" placeholder="Incident / ticket justification..." required />
+          <button class="btn" type="submit">Submit JIT Request</button>
+        </form>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Requester</th><th>Target Role</th><th>Justification</th><th>Status</th><th>Expires At</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="jitTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Live Audit Timeline -->
+    <section id="tab-audit" class="hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:1rem;">
+        <h2 style="margin:0;">Live Tamper-Evident Audit Timeline</h2>
+        <button class="btn" onclick="verifyChain()">Verify Hash Chain &amp; ML-DSA-65</button>
+      </div>
+      <div id="verifyBanner" class="card hidden" style="border-color:var(--success);"></div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Seq</th><th>Event Type</th><th>Actor</th><th>Source</th><th>Sig Alg</th><th>Current Hash</th><th>Timestamp</th></tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Session Kill Switch -->
+    <section id="tab-killswitch" class="hidden">
+      <h2>Global Session Kill Switch (Redis)</h2>
+      <div class="card">
+        <h3>Revoke Active JWT Immediately</h3>
+        <form onsubmit="triggerRevoke(event)" class="row">
+          <input id="killJti" placeholder="Target JTI (UUID)" required />
+          <input id="killActor" placeholder="Target Actor Sub" required />
+          <input id="killReason" style="flex:1;min-width:200px;" value="Manual SEC_ADMIN revocation" required />
+          <button class="btn btn-danger" type="submit">Kill Session</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Recent Revocations</h3>
+        <table>
+          <thead>
+            <tr><th>JTI</th><th>Actor</th><th>Reason</th><th>Triggered By</th><th>Revoked At</th></tr>
+          </thead>
+          <tbody id="revTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const personas = {
+    dave:  { name: 'dave',  tenant: 'tenant-alpha', roles: ['USER', 'SEC_ADMIN'] },
+    bob:   { name: 'bob',   tenant: 'tenant-alpha', roles: ['USER', 'APPROVER'] },
+    carol: { name: 'carol', tenant: 'tenant-alpha', roles: ['USER', 'AUDITOR'] },
+    alice: { name: 'alice', tenant: 'tenant-alpha', roles: ['USER'] },
+    eve:   { name: 'eve',   tenant: 'tenant-beta',  roles: ['USER'] }
+  };
+  let currentPersona = personas.dave;
+
+  const jitRequests = [
+    { id: '1', requester: 'alice', role: 'JIT_ELEVATED', justification: 'INC-4021 Prod triage', status: 'PENDING', expiresAt: '-' },
+    { id: '2', requester: 'alice', role: 'JIT_ELEVATED', justification: 'CHG-8892 Config audit', status: 'APPROVED', expiresAt: '22:45:00' }
+  ];
+
+  const auditEvents = [
+    { seq: 4, type: 'SESSION_AUTO_REVOKED', actor: 'alice', source: 'risk-scoring-worker', sigAlg: 'ML-DSA-65', hash: '9f84b2c1a04d77e2...', ts: '22:18:04' },
+    { seq: 3, type: 'ACCESS_DENIED', actor: 'alice', source: 'protected-domain-service', sigAlg: 'ML-DSA-65', hash: '4c12e9d811ab30f4...', ts: '22:18:02' },
+    { seq: 2, type: 'JIT_APPROVED', actor: 'bob', source: 'identity-governance-service', sigAlg: 'ML-DSA-65', hash: '7a30f55c92de18b0...', ts: '22:15:11' },
+    { seq: 1, type: 'JIT_REQUESTED', actor: 'alice', source: 'identity-governance-service', sigAlg: 'ML-DSA-65', hash: '1e09a44b7c32df91...', ts: '22:14:40' }
+  ];
+
+  const revocations = [
+    { jti: '7f3a91c0-44b2-4e11-9c01', actor: 'alice', reason: 'Automated revocation: 5x 403 ACCESS_DENIED within 10s', by: 'risk-scoring-worker', at: '22:18:04' }
+  ];
+
+  function showTab(tab, btn) {
+    ['posture', 'jit', 'audit', 'killswitch'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function switchPersona(key) {
+    currentPersona = personas[key];
+    document.getElementById('activeUser').textContent = currentPersona.name;
+    document.getElementById('activeTenant').textContent = currentPersona.tenant;
+    document.getElementById('dashTenant').textContent = currentPersona.tenant;
+    document.getElementById('activeRoles').innerHTML = currentPersona.roles
+      .map(r => `<span class="badge badge-green">${r}</span>`).join(' ');
+    renderAll();
+  }
+
+  function submitJit(e) {
+    e.preventDefault();
+    jitRequests.unshift({
+      id: String(Date.now()),
+      requester: currentPersona.name,
+      role: document.getElementById('jitRole').value,
+      justification: document.getElementById('jitJustification').value,
+      status: 'PENDING',
+      expiresAt: '-'
+    });
+    document.getElementById('jitJustification').value = '';
+    renderAll();
+  }
+
+  function decideJit(id, status) {
+    const req = jitRequests.find(r => r.id === id);
+    if (req) {
+      req.status = status;
+      req.expiresAt = status === 'APPROVED' ? new Date(Date.now() + 900000).toLocaleTimeString() : '-';
+    }
+    renderAll();
+  }
+
+  function verifyChain() {
+    const b = document.getElementById('verifyBanner');
+    b.classList.remove('hidden');
+    b.innerHTML = `<strong>Chain Verification:</strong> VALID (${auditEvents.length} records verified with HKDF-SHA256 + SHA-256 + ML-DSA-65)`;
+  }
+
+  function triggerRevoke(e) {
+    e.preventDefault();
+    if (!currentPersona.roles.includes('SEC_ADMIN')) {
+      alert('403 Forbidden: SEC_ADMIN role required to trigger global Kill Switch.');
+      return;
+    }
+    revocations.unshift({
+      jti: document.getElementById('killJti').value,
+      actor: document.getElementById('killActor').value,
+      reason: document.getElementById('killReason').value,
+      by: currentPersona.name,
+      at: new Date().toLocaleTimeString()
+    });
+    document.getElementById('killJti').value = '';
+    document.getElementById('killActor').value = '';
+    renderAll();
+  }
+
+  function renderAll() {
+    const canApprove = currentPersona.roles.includes('APPROVER') || currentPersona.roles.includes('SEC_ADMIN');
+    document.getElementById('dashJitCount').textContent = jitRequests.length;
+    document.getElementById('dashRevCount').textContent = revocations.length;
+    document.getElementById('dashAuditCount').textContent = auditEvents.length;
+
+    document.getElementById('jitTableBody').innerHTML = jitRequests.map(r => `
+      <tr>
+        <td>${r.requester}</td>
+        <td><code>${r.role}</code></td>
+        <td>${r.justification}</td>
+        <td><span class="badge ${r.status === 'APPROVED' ? 'badge-green' : r.status === 'PENDING' ? 'badge-warn' : 'badge-red'}">${r.status}</span></td>
+        <td>${r.expiresAt}</td>
+        <td>${r.status === 'PENDING' && canApprove ? `<div class="row"><button class="btn" onclick="decideJit('${r.id}','APPROVED')">Approve</button><button class="btn btn-danger" onclick="decideJit('${r.id}','DENIED')">Deny</button></div>` : '-'}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('auditTableBody').innerHTML = auditEvents.map(e => `
+      <tr>
+        <td>#${e.seq}</td>
+        <td><span class="badge badge-blue">${e.type}</span></td>
+        <td>${e.actor}</td>
+        <td>${e.source}</td>
+        <td><code>${e.sigAlg}</code></td>
+        <td><code>${e.hash}</code></td>
+        <td>${e.ts}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('revTableBody').innerHTML = revocations.map(l => `
+      <tr>
+        <td><code>${l.jti}</code></td>
+        <td>${l.actor}</td>
+        <td>${l.reason}</td>
+        <td>${l.by}</td>
+        <td>${l.at}</td>
+      </tr>
+    `).join('');
+  }
+
+  switchPersona('dave');
+</script>
+</body>
+</html>

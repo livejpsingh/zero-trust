@@ -1,0 +1,44 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: audit-stream-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/zerotrust}
+    username: ${POSTGRES_APP_USER:zerotrust_app}
+    password: ${POSTGRES_APP_PASSWORD:zerotrust_app_pass}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: audit-stream-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.zerotrust.common.event
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8180/realms/zerotrust/protocol/openid-connect/certs}
+
+zerotrust:
+  audit:
+    master-secret: ${AUDIT_MASTER_SECRET:zerotrust-2026-hkdf-master-key-material}
+    key-dir: ${AUDIT_KEY_DIR:./keys}
+  splunk:
+    hec-url: ${SPLUNK_HEC_URL:http://localhost:8088/services/collector/event}
+    hec-token: ${SPLUNK_HEC_TOKEN:zerotrust-hec-token-2026}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

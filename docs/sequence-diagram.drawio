@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net" modified="2026-12-17T16:50:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="seq-zerotrust" name="ZeroTrust Sequence">
+    <mxGraphModel dx="1600" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Lifelines -->
+        <mxCell id="ll_req" value="Requester" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#dae8fc;strokeColor=#b0c4de;size=40;" vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="100" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_app" value="Approver" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#e1d5e7;strokeColor=#c3b1d1;size=40;" vertex="1" parent="1">
+          <mxGeometry x="160" y="30" width="100" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_ui" value="React 19 Console" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#d5e8d4;strokeColor=#9ec69b;size=40;" vertex="1" parent="1">
+          <mxGeometry x="290" y="30" width="120" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_gw" value="API Gateway&#xa;(X25519MLKEM768)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#e8f5e9;strokeColor=#a5d6a7;size=46;" vertex="1" parent="1">
+          <mxGeometry x="440" y="30" width="130" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_kc" value="Keycloak IdP" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#f5f5f5;strokeColor=#cccccc;size=40;" vertex="1" parent="1">
+          <mxGeometry x="600" y="30" width="100" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_igs" value="identity-governance" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#dae8fc;strokeColor=#b0c4de;size=40;" vertex="1" parent="1">
+          <mxGeometry x="730" y="30" width="130" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_kafka" value="Kafka&#xa;(zerotrust.security.events)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#e1d5e7;strokeColor=#c3b1d1;size=46;" vertex="1" parent="1">
+          <mxGeometry x="890" y="30" width="150" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_ass" value="audit-stream&#xa;(HKDF + ML-DSA-65)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#dae8fc;strokeColor=#b0c4de;size=46;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="30" width="140" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_rsw" value="risk-scoring-worker&#xa;(5x 403 / 10s)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#e8f5e9;strokeColor=#a5d6a7;size=46;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="30" width="140" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="ll_redis" value="Redis&#xa;(revoked:jti)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;rounded=1;fillColor=#f5f5f5;strokeColor=#cccccc;size=46;" vertex="1" parent="1">
+          <mxGeometry x="1410" y="30" width="110" height="820" as="geometry"/>
+        </mxCell>
+
+        <!-- Messages -->
+        <mxCell id="m1" value="1. Request temp role JIT_ELEVATED" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="80" y="110" as="sourcePoint"/><mxPoint x="350" y="110" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. POST /api/v1/jit/requests (JWT)" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="145" as="sourcePoint"/><mxPoint x="505" y="145" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. Check revoked:jti:{jti}" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="180" as="sourcePoint"/><mxPoint x="1465" y="180" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. Not revoked" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1465" y="210" as="sourcePoint"/><mxPoint x="505" y="210" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. Forward via Dapr mTLS" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="245" as="sourcePoint"/><mxPoint x="795" y="245" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. Persist PENDING in PostgreSQL (RLS)" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="275" as="sourcePoint"/><mxPoint x="835" y="295" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. Publish JIT_REQUESTED" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="325" as="sourcePoint"/><mxPoint x="965" y="325" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="8. HKDF + SHA-256 + ML-DSA-65 sign -> audit_events" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="965" y="360" as="sourcePoint"/><mxPoint x="1140" y="360" as="targetPoint"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m9" value="9. Approve request" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="210" y="405" as="sourcePoint"/><mxPoint x="350" y="405" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="10. POST /api/v1/jit/requests/{id}/approve" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="440" as="sourcePoint"/><mxPoint x="505" y="440" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="11. Forward (RBAC: APPROVER)" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="475" as="sourcePoint"/><mxPoint x="795" y="475" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="12. Assign JIT_ELEVATED role" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="510" as="sourcePoint"/><mxPoint x="650" y="510" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="13. Publish JIT_APPROVED" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="795" y="545" as="sourcePoint"/><mxPoint x="965" y="545" as="targetPoint"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m14" value="14. Anomaly: 5x ACCESS_DENIED (403) in 10s" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="600" as="sourcePoint"/><mxPoint x="965" y="600" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m15" value="15. Evaluate sliding window rule" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="965" y="635" as="sourcePoint"/><mxPoint x="1310" y="635" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m16" value="16. SET revoked:jti:{jti} EX 3600" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1310" y="670" as="sourcePoint"/><mxPoint x="1465" y="670" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m17" value="17. Publish SESSION_AUTO_REVOKED" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1310" y="705" as="sourcePoint"/><mxPoint x="965" y="705" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m18" value="18. Next API call with compromised JWT" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="80" y="745" as="sourcePoint"/><mxPoint x="505" y="745" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m19" value="19. Check revoked:jti:{jti} -> HIT" style="html=1;verticalAlign=bottom;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="775" as="sourcePoint"/><mxPoint x="1465" y="775" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m20" value="20. 401 Unauthorized (Session Revoked)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="505" y="810" as="sourcePoint"/><mxPoint x="80" y="810" as="targetPoint"/></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

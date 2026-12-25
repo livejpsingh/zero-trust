@@ -1,0 +1,36 @@
+# Local environment and secret files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+secrets/
+certs/
+keys/
+
+# Build outputs and dependency caches
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+.mvn/wrapper/maven-wrapper.jar
+
+# Logs and local runtime data
+*.log
+*.pid
+*.sqlite
+*.db
+data/
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

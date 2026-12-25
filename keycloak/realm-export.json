@@ -1,0 +1,207 @@
+{
+  "id": "zerotrust",
+  "realm": "zerotrust",
+  "displayName": "ZeroTrust-AI Control Plane",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "passwordPolicy": "hashAlgorithm(argon2) and hashIterations(5) and length(12)",
+  "roles": {
+    "realm": [
+      {
+        "name": "USER",
+        "description": "Standard authenticated user"
+      },
+      {
+        "name": "APPROVER",
+        "description": "Can approve or deny JIT privileged access requests"
+      },
+      {
+        "name": "AUDITOR",
+        "description": "Read-only access to tamper-evident audit timeline"
+      },
+      {
+        "name": "SEC_ADMIN",
+        "description": "Security administrator with global session kill-switch authority"
+      },
+      {
+        "name": "JIT_ELEVATED",
+        "description": "Temporary elevated privilege granted via JIT approval"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@alpha.zerotrust.local",
+      "firstName": "Alice",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "tenant_id": ["tenant-alpha"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER"]
+    },
+    {
+      "username": "bob",
+      "email": "bob@alpha.zerotrust.local",
+      "firstName": "Bob",
+      "lastName": "Approver",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "tenant_id": ["tenant-alpha"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER", "APPROVER"]
+    },
+    {
+      "username": "carol",
+      "email": "carol@alpha.zerotrust.local",
+      "firstName": "Carol",
+      "lastName": "Auditor",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "tenant_id": ["tenant-alpha"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER", "AUDITOR"]
+    },
+    {
+      "username": "dave",
+      "email": "dave@alpha.zerotrust.local",
+      "firstName": "Dave",
+      "lastName": "SecAdmin",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "tenant_id": ["tenant-alpha"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER", "SEC_ADMIN"]
+    },
+    {
+      "username": "eve",
+      "email": "eve@beta.zerotrust.local",
+      "firstName": "Eve",
+      "lastName": "BetaUser",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "tenant_id": ["tenant-beta"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Password123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER"]
+    },
+    {
+      "username": "service-account-identity-governance-admin",
+      "enabled": true,
+      "serviceAccountClientId": "identity-governance-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "zerotrust-console",
+      "name": "ZeroTrust Security Console UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": ["+"],
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "tenant-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "tenant_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "identity-governance-admin",
+      "name": "Identity Governance Admin Client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "zerotrust-igs-secret-change-me",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect"
+    }
+  ]
+}

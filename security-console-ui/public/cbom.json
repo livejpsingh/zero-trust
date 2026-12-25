@@ -1,0 +1,141 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:8a779c93-468b-4c6a-aa24-bca8d789eb02",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-17T17:15:00Z",
+    "component": {
+      "type": "application",
+      "name": "zerotrust-control-plane",
+      "version": "1.0.0-SNAPSHOT"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "name": "Hybrid TLS 1.3 Key Exchange",
+      "bom-ref": "crypto-tls-x25519mlkem768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "X25519MLKEM768",
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "api-gateway, all-spring-services" },
+        { "name": "status", "value": "QUANTUM_SAFE" },
+        { "name": "standard", "value": "JEP 527 / NSA PQC Dec 2026" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Audit Trail Digital Signature (ML-DSA-87)",
+      "bom-ref": "crypto-sig-mldsa87",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "ML-DSA-87",
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "audit-stream-service" },
+        { "name": "status", "value": "QUANTUM_SAFE" },
+        { "name": "standard", "value": "FIPS 204" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Stateless Hash-Based Signature (SLH-DSA-SHA2-256f)",
+      "bom-ref": "crypto-sig-slhdsa256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SLH-DSA-SHA2-256f",
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "zerotrust-common" },
+        { "name": "status", "value": "QUANTUM_SAFE" },
+        { "name": "standard", "value": "FIPS 205" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Internal Tenant DEK Encapsulation (ML-KEM-1024)",
+      "bom-ref": "crypto-kem-mlkem1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-1024",
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "zerotrust-common, audit-stream-service" },
+        { "name": "status", "value": "QUANTUM_SAFE" },
+        { "name": "standard", "value": "FIPS 203" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Per-Tenant Key Derivation & MAC (HKDF-SHA512 / HMAC-SHA512)",
+      "bom-ref": "crypto-kdf-hkdf-sha512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "parameterSetIdentifier": "HKDF-SHA512 + HMAC-SHA512",
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "zerotrust-common, audit-stream-service" },
+        { "name": "status", "value": "QUANTUM_SAFE" },
+        { "name": "standard", "value": "JEP 510 / RFC 5869" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Authenticated Payload Encryption (AES-256-GCM)",
+      "bom-ref": "crypto-aead-aes256gcm",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "AES-256-GCM",
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "zerotrust-common, audit-stream-service" },
+        { "name": "status", "value": "QUANTUM_SAFE" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Keycloak OIDC Access Token Signing (RS256)",
+      "bom-ref": "crypto-sig-rsa-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "RS256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        { "name": "service", "value": "keycloak" },
+        { "name": "status", "value": "PLANNED_MIGRATION_TO_ML_DSA" },
+        { "name": "mitigation", "value": "Short-lived 15m TTL + Redis JTI kill switch + Argon2id passwords" }
+      ]
+    }
+  ]
+}

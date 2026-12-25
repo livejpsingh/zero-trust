@@ -1,0 +1,42 @@
+<mxfile host="app.diagrams.net" modified="2026-12-17T16:50:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="erd-zerotrust" name="ZeroTrust ERD">
+    <mxGraphModel dx="1100" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- JIT_REQUESTS -->
+        <mxCell id="jit_card" value="JIT_REQUESTS (RLS)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=34;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=12;fillColor=#dae8fc;strokeColor=#b0c4de;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="280" height="314" as="geometry"/>
+        </mxCell>
+        <mxCell id="jit_cols" value="uuid id PK&#xa;varchar(64) tenant_id (RLS)&#xa;varchar(128) requester_sub&#xa;varchar(128) requester_name&#xa;varchar(64) target_role&#xa;text justification&#xa;varchar(32) status&#xa;varchar(128) approver_sub&#xa;timestamptz requested_at&#xa;timestamptz decided_at&#xa;timestamptz expires_at" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;lineHeight=140;" vertex="1" parent="jit_card">
+          <mxGeometry y="34" width="280" height="280" as="geometry"/>
+        </mxCell>
+
+        <!-- AUDIT_EVENTS -->
+        <mxCell id="audit_card" value="AUDIT_EVENTS (RLS + PQC)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=34;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=12;fillColor=#e1d5e7;strokeColor=#c3b1d1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="560" y="60" width="310" height="364" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit_cols" value="uuid id PK&#xa;varchar(64) tenant_id (RLS)&#xa;bigint sequence_num IDENTITY&#xa;varchar(64) event_type&#xa;varchar(128) actor_sub&#xa;varchar(128) jti&#xa;varchar(64) source_service&#xa;timestamptz event_timestamp&#xa;jsonb payload&#xa;varchar(64) prev_hash (SHA-256)&#xa;varchar(64) current_hash (HKDF+SHA-256)&#xa;varchar(32) sig_alg (ML-DSA-65)&#xa;text signature (FIPS 204)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;lineHeight=140;" vertex="1" parent="audit_card">
+          <mxGeometry y="34" width="310" height="330" as="geometry"/>
+        </mxCell>
+
+        <!-- REVOCATION_LOGS -->
+        <mxCell id="rev_card" value="REVOCATION_LOGS (RLS)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=34;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=12;fillColor=#d5e8d4;strokeColor=#9ec69b;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="450" width="280" height="234" as="geometry"/>
+        </mxCell>
+        <mxCell id="rev_cols" value="uuid id PK&#xa;varchar(64) tenant_id (RLS)&#xa;varchar(128) jti&#xa;varchar(128) actor_sub&#xa;varchar(256) reason&#xa;varchar(128) triggered_by&#xa;timestamptz revoked_at&#xa;timestamptz expires_at" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=12;lineHeight=140;" vertex="1" parent="rev_card">
+          <mxGeometry y="34" width="280" height="200" as="geometry"/>
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="rel_jit_audit" value="|| generates o{" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#555555;endArrow=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;fontSize=12;" edge="1" parent="1" source="jit_card" target="audit_card">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_rev_audit" value="|| records o{" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#555555;endArrow=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;fontSize=12;" edge="1" parent="1" source="rev_card" target="audit_card">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

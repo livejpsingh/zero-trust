@@ -1,0 +1,22 @@
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: zerotrust-mtls-config
+  namespace: default
+spec:
+  mtls:
+    enabled: true
+    workloadCertTTL: 24h
+    allowedClockSkew: 15m
+  accessControl:
+    defaultAction: deny
+    trustDomain: zerotrust.local
+    policies:
+      - appId: protected-domain-service
+        defaultAction: deny
+        trustDomain: zerotrust.local
+        namespace: default
+        operations:
+          - name: /api/v1/domain/**
+            httpVerb: ["GET", "POST"]
+            action: allow
