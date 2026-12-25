@@ -105,3 +105,20 @@ CREATE POLICY tenant_isolation_revocations ON revocation_logs
 GRANT USAGE ON SCHEMA public TO zerotrust_app;
 GRANT SELECT, INSERT, UPDATE ON jit_requests, audit_events, revocation_logs TO zerotrust_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO zerotrust_app;
+
+-- Helper for scheduled JIT auto-expiry under FORCE ROW LEVEL SECURITY:
+-- returns only tenant IDs that currently have APPROVED grants without exposing row data.
+CREATE OR REPLACE FUNCTION get_active_jit_tenants()
+RETURNS TABLE(tenant_id VARCHAR(64))
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT DISTINCT jr.tenant_id
+    FROM jit_requests jr
+    WHERE jr.status = 'APPROVED'
+      AND jr.expires_at <= NOW();
+$$;
+
+REVOKE ALL ON FUNCTION get_active_jit_tenants() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION get_active_jit_tenants() TO zerotrust_app;

@@ -33,19 +33,21 @@ spring:
           jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8180/realms/zerotrust/protocol/openid-connect/certs}
   cloud:
     gateway:
-      routes:
-        - id: protected-domain-service
-          uri: ${PROTECTED_DOMAIN_URI:http://localhost:8084}
-          predicates:
-            - Path=/api/v1/domain/**
-        - id: identity-governance-service
-          uri: ${IDENTITY_GOVERNANCE_URI:http://localhost:8081}
-          predicates:
-            - Path=/api/v1/jit/**,/api/v1/sessions/**
-        - id: audit-stream-service
-          uri: ${AUDIT_STREAM_URI:http://localhost:8082}
-          predicates:
-            - Path=/api/v1/audit/**
+      server:
+        webflux:
+          routes:
+            - id: protected-domain-service
+              uri: ${PROTECTED_DOMAIN_URI:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/domain/**
+            - id: identity-governance-service
+              uri: ${IDENTITY_GOVERNANCE_URI:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/jit/**,/api/v1/sessions/**
+            - id: audit-stream-service
+              uri: ${AUDIT_STREAM_URI:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/audit/**
 
 zerotrust:
   rate-limit:

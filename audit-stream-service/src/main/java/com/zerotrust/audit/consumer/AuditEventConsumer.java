@@ -81,6 +81,6 @@ public class AuditEventConsumer {
         );
 
         log.debug("Persisted hash-chained audit event {} for tenant {}", event.eventId(), event.tenantId());
-        splunkHecClient.sendEvent(event, currentHash);
+        splunkHecClient.sendEvent(event, prevHash, currentHash, sigAlg);
     }
 }

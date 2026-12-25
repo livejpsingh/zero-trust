@@ -160,6 +160,7 @@ services:
       - "3000:3000"
     volumes:
       - grafanadata:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null || exit 1"]
       interval: 10s
@@ -198,9 +199,12 @@ services:
   dapr-sentry:
     image: daprio/dapr:1.14.4
     container_name: zt-dapr-sentry
-    command: ["./sentry", "-port", "50001", "-trust-domain", "zerotrust.local"]
+    command: ["./sentry", "-port", "50001", "-trust-domain", "zerotrust.local", "-config", "/config/sentry-config.yaml"]
     ports:
       - "50001:50001"
+    volumes:
+      - ./dapr/sentry-config.yaml:/config/sentry-config.yaml:ro
+      - dapr-certs:/var/run/secrets/dapr.io/credentials:ro
     networks:
       - zerotrust-net
 
@@ -403,6 +407,7 @@ volumes:
   sonarlogs:
   stepcadata:
   auditkeys:
+  dapr-certs:
 
 networks:
   zerotrust-net:

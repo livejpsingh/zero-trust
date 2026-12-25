@@ -1,0 +1,115 @@
+<dashboard version="1.1" theme="dark">
+  <label>ZeroTrust-AI Security Operations Center (SOC)</label>
+  <description>Real-time tamper-evident audit stream, PQC ML-DSA-87 signature monitoring, JIT lifecycle events, and tenant-isolated security analytics.</description>
+
+  <row>
+    <panel>
+      <title>Total Security Events</title>
+      <single>
+        <search>
+          <query>index=zerotrust | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+        <option name="rangeValues">[0,1,10]</option>
+        <option name="rangeColors">["0x53a051","0x006d9c","0x006d9c","0x006d9c"]</option>
+      </single>
+    </panel>
+    <panel>
+      <title>ML-DSA-87 Signed Events</title>
+      <single>
+        <search>
+          <query>index=zerotrust sig_alg="ML-DSA-87" | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>JIT Lifecycle Events</title>
+      <single>
+        <search>
+          <query>index=zerotrust event_type="JIT_*" | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Access Denied / Revoked</title>
+      <single>
+        <search>
+          <query>index=zerotrust (event_type="ACCESS_DENIED" OR event_type="TOKEN_REVOKED") | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+        <option name="rangeValues">[0,1,5]</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xdc4e41","0xdc4e41"]</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Events by Type</title>
+      <chart>
+        <search>
+          <query>index=zerotrust | stats count by event_type | sort -count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Events by Source Service</title>
+      <chart>
+        <search>
+          <query>index=zerotrust | stats count by source_service</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Events Over Time by Tenant</title>
+      <chart>
+        <search>
+          <query>index=zerotrust | timechart span=1m count by tenant_id</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Live Tamper-Evident Audit Stream</title>
+      <table>
+        <search>
+          <query>index=zerotrust | sort -_time | table _time, sequence_num, tenant_id, event_type, source_service, actor_sub, sig_alg, jti</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">row</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>

@@ -14,6 +14,8 @@
 secrets/
 certs/
 keys/
+docs/CREDENTIALS.md
+CREDENTIALS.md
 
 # Build outputs and dependency caches
 **/target/
@@ -28,6 +30,7 @@ keys/
 *.sqlite
 *.db
 data/
+.sonar/
 
 # IDE and operating system files
 .idea/
