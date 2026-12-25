@@ -1,5 +1,7 @@
 # ZeroTrust-AI Access & Audit Control Plane
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 An enterprise-grade, locally runnable **Zero Trust & Post-Quantum Cryptography (PQC)** microservice control plane aligned with **2026 NSA Zero Trust Guidelines**, **December 2026 NSA PQC Advisory**, and **NIST IR 8547 / FIPS 203–205**.
 
 ---
@@ -102,3 +104,9 @@ npm run dev
 | Prometheus / Grafana | `http://localhost:9090` / `http://localhost:3000` | Grafana: `admin` / `admin` |
 | Splunk Web / HEC | `http://localhost:8000` / `:8088` | `admin` / `SplunkAdmin123!` |
 | SonarQube | `http://localhost:9000` | `admin` / `admin` |
+
+---
+
+## License
+
+This project is open source and licensed under the [MIT License](LICENSE).
